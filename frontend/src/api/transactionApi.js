@@ -1,24 +1,50 @@
 
-// 7. CONEXION CON EL BACKEND
+const API_URL = "http://localhost:8080/api/transactions"
 
-// OBTENER TODAS LAS TRANSACCIONES
-export async function getAllTransactions() {
-    
-    const response = await fetch("http://localhost:8080/api/transactions")
+// PROCESA LA RESPUESTA HTTP, DEVUELVE SU CONTENIDO Y MANERA ERRORES
+async function parseResponse(response) {
+    const contentType = response.headers.get("content-type") || ""
+    const body = contentType.includes("application/json")
+        ? await response.json()
+        : await response.text()
 
-    return response.json()
+    if (!response.ok) {
+        const message = typeof body === "string" ? body : body.message
+        throw new Error(message || `La petición falló (${response.status})`)
+    }
 
+    return body
 }
 
-// CREAR UNA TRANSACCION
-export async function createTransaction(transaction) {
+export async function getAllTransactions() {
+    const response = await fetch(API_URL)
+    return parseResponse(response)
+}
 
-    const response = await fetch("http://localhost:8080/api/transactions", {
+export async function createTransaction(transaction) {
+    const response = await fetch(API_URL, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-
         body: JSON.stringify(transaction)
     })
 
-    return response.json()
+    return parseResponse(response)
+}
+
+export async function deleteTransaction(id) {
+    const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE"
+    })
+
+    return parseResponse(response)
+}
+
+export async function updateTransaction(id, transaction) {
+    const response = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(transaction)
+    })
+
+    return parseResponse(response)
 }
