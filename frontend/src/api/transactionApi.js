@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:8080/api/transactions"
+const API_URL = `${import.meta.env.VITE_API_URL}/api/transactions`
 
 // PROCESA LA RESPUESTA HTTP, DEVUELVE SU CONTENIDO Y MANERA ERRORES
 async function parseResponse(response) {
