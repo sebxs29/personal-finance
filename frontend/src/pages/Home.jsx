@@ -1,198 +1,183 @@
-import { useEffect, useState } from 'react'
-import TransactionForm from '../components/TransactionForm'
-import TransactionList from '../components/TransactionList'
-import {
-  deleteTransaction,
-  getAllTransactions,
-  updateTransaction
-} from '../api/transactionApi'
+import { Link } from 'react-router'
+
+const Brand = () => (
+  <Link to="/" className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
+    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-700 text-sm font-bold tracking-tight text-white">
+      PF
+    </span>
+    <span className="text-base font-semibold tracking-tight text-ink-950">
+      Personal Finance
+    </span>
+  </Link>
+)
 
 const Home = () => {
-  const [transactions, setTransactions] = useState([])
-  const [error, setError] = useState('')
-  const [isLoading, setIsLoading] = useState(true)
-  const [editingTransaction, setEditingTransaction] = useState(null)
-
-  useEffect(() => {
-    const loadTransactions = async () => {
-      try {
-        setError('')
-        const data = await getAllTransactions()
-        setTransactions(data)
-      } catch (requestError) {
-        setError(
-          `No se pudieron cargar las transacciones: ${requestError.message}`
-        )
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadTransactions()
-  }, [])
-
-  const handleTransactionCreated = (newTransaction) => {
-    setTransactions((currentTransactions) => [
-      ...currentTransactions,
-      newTransaction
-    ])
-  }
-
-  const handleTransactionDeleted = async (id) => {
-    try {
-      setError('')
-      await deleteTransaction(id)
-
-      setTransactions((currentTransactions) =>
-        currentTransactions.filter(
-          (transaction) => transaction.id !== id
-        )
-      )
-    } catch (requestError) {
-      setError(
-        `No se pudo eliminar la transacción: ${requestError.message}`
-      )
-    }
-  }
-
-  const handleEditTransaction = (transaction) => {
-    setError('')
-    setEditingTransaction(transaction)
-  }
-
-  const handleTransactionUpdated = async (updatedData) => {
-    try {
-      setError('')
-
-      const response = await updateTransaction(
-        editingTransaction.id,
-        updatedData
-      )
-
-      setTransactions((currentTransactions) =>
-        currentTransactions.map((transaction) =>
-          transaction.id === editingTransaction.id
-            ? response
-            : transaction
-        )
-      )
-
-      setEditingTransaction(null)
-      return true
-    } catch (requestError) {
-      setError(
-        `No se pudo actualizar la transacción: ${requestError.message}`
-      )
-      return false
-    }
-
-  }
-
-    const totalIncome = transactions.filter((transaction) =>
-      transaction.type === 'INCOME').reduce((total, transacion) =>
-      total + (Number(transacion.amount) || 0), 0)
-
-    const totalExpenses = transactions.filter((transacion) =>
-      transacion.type === 'EXPENSE').reduce((total, transacion) =>
-      total + (Number(transacion.amount || 0)), 0)
-
-    const balance = totalIncome - totalExpenses
-
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-col gap-2 sm:mb-10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#3D65C4] text-lg font-bold text-white shadow-sm shadow-[#3D65C4]/20">
-              PF
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#3D65C4]">
-                Finanzas personales
-              </p>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                Personal Finance
-              </h1>
-            </div>
+    <main className="min-h-screen overflow-hidden bg-canvas">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+        <Brand />
+        <nav aria-label="Navegación principal" className="flex items-center gap-3 sm:gap-6">
+          <Link
+            to="/login"
+            className="rounded-lg px-2 py-2 text-sm font-medium text-ink-700 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            Iniciar sesión
+          </Link>
+          <Link
+            to="/register"
+            className="rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 sm:px-5"
+          >
+            Crear cuenta
+          </Link>
+        </nav>
+      </header>
+
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 lg:px-12 lg:pb-24 lg:pt-16">
+        <div className="max-w-xl">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/75 px-3 py-1.5 text-xs font-semibold tracking-wide text-brand-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
+            Finanzas claras, día a día
           </div>
-          <p className="max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
-            Controla tus ingresos y gastos para tomar mejores decisiones con tu dinero.
+          <h1 className="text-4xl font-semibold leading-[1.12] tracking-[-0.04em] text-ink-950 sm:text-5xl lg:text-[3.55rem]">
+            Una visión más clara de tu dinero.
+          </h1>
+          <p className="mt-6 max-w-lg text-base leading-7 text-ink-700 sm:text-lg sm:leading-8">
+            Personal Finance te ayuda a organizar ingresos y gastos, y a entender
+            tu balance en un solo lugar.
           </p>
-        </header>
-
-        <section aria-label="Resumen financiero" className="mb-8 grid grid-cols-2 items-stretch gap-4 md:grid-cols-4">
-          <div className="relative col-span-2 overflow-hidden rounded-2xl bg-[#5882E8] p-6 text-white shadow-lg shadow-[#3D65C4]/10 md:col-span-2">
-            <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
-            <p className="relative text-sm font-medium text-[#EAF0FF]">Balance total</p>
-            <p className="relative mt-3 text-3xl font-bold tracking-tight">
-              ${balance.toFixed(2)}
-            </p>
-            <p className="relative mt-2 text-xs text-[#EAF0FF]">Tu balance actual</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link
+              to="/register"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-700 px-6 text-sm font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+            >
+              Empezar gratis
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="ml-2 h-4 w-4">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+            <Link
+              to="/login"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white/70 px-6 text-sm font-semibold text-ink-700 transition hover:border-blue-200 hover:bg-white hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+              Ya tengo una cuenta
+            </Link>
           </div>
+          <p className="mt-5 text-xs leading-5 text-slate-500">
+            Registra tu actividad y consulta el resumen cuando lo necesites.
+          </p>
+        </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-500">Ingresos</p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-lg text-emerald-700">↗</span>
-            </div>
-            <p className="mt-4 text-2xl font-bold tracking-tight text-slate-900">${totalIncome.toFixed(2)}</p>
-            <p className="mt-2 text-xs text-slate-400">Total recibido</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-500">Gastos</p>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-lg text-rose-600">↘</span>
-            </div>
-            <p className="mt-4 text-2xl font-bold tracking-tight text-slate-900">${totalExpenses.toFixed(2)}</p>
-            <p className="mt-2 text-xs text-slate-400">Total gastado</p>
-          </div>
-        </section>
-
-        <div className="grid gap-8 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.4fr)] lg:items-start">
-          <TransactionForm
-            onTransactionCreated={handleTransactionCreated}
-            editingTransaction={editingTransaction}
-            onTransactionUpdated={handleTransactionUpdated}
-            onCancelEdit={() => setEditingTransaction(null)}
-          />
-
-          <section aria-labelledby="transactions-heading">
-            <div className="mb-4 flex items-end justify-between gap-4">
+        <div
+          aria-label="Vista previa del resumen financiero y la lista de transacciones"
+          className="relative mx-auto w-full max-w-[620px] rounded-[1.75rem] border border-white/80 bg-white/65 p-3 shadow-[0_28px_70px_-48px_rgba(18,36,58,0.42)] backdrop-blur-xl sm:p-5"
+        >
+          <div className="absolute -right-8 -top-8 -z-10 h-40 w-40 rounded-full bg-blue-100/70 blur-3xl" />
+          <div className="rounded-[1.25rem] border border-slate-100 bg-white p-5 sm:p-7">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="transactions-heading" className="text-xl font-bold tracking-tight text-slate-900">
-                  Transacciones
+                <p className="text-xs font-medium text-slate-500">Tu espacio financiero</p>
+                <h2 className="mt-1 text-lg font-semibold tracking-tight text-ink-950">
+                  Resumen general
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">Tu actividad financiera reciente</p>
               </div>
-              <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-600">
-                {transactions.length} {transactions.length === 1 ? 'registro' : 'registros'}
+              <span className="rounded-full border border-blue-100 bg-blue-50/80 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                Vista previa
               </span>
             </div>
 
-            {isLoading && (
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
-                <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-[#5882E8]" />
-                Cargando transacciones...
-              </div>
-            )}
-
-            {error && (
-              <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-                {error}
+            <div className="mt-6 rounded-2xl bg-ink-950 p-5 text-white sm:p-6">
+              <p className="text-xs font-medium text-blue-100/80">Balance total</p>
+              <p className="mt-3 text-3xl font-semibold tracking-tight">—</p>
+              <div className="mt-5 h-px bg-white/15" />
+              <p className="mt-3 text-xs text-blue-100/75">
+                Un resumen de tus ingresos y gastos registrados
               </p>
-            )}
+            </div>
 
-            {!isLoading && (
-              <TransactionList
-                transactions={transactions}
-                onTransactionDeleted={handleTransactionDeleted}
-                onEditTransaction={handleEditTransaction}
-              />
-            )}
-          </section>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Ingresos
+                </div>
+                <p className="mt-3 text-lg font-semibold text-ink-950">—</p>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                  <span className="h-2 w-2 rounded-full bg-rose-400" />
+                  Gastos
+                </div>
+                <p className="mt-3 text-lg font-semibold text-ink-950">—</p>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 className="text-sm font-semibold text-ink-950">Transacciones</h3>
+                <span className="text-xs text-slate-400">Actividad registrada</span>
+              </div>
+              <div className="flex items-center gap-3 py-4">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-brand-700">
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                    <path d="M4 5.5h12M4 10h8m-8 4.5h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <p className="text-xs leading-5 text-slate-500">
+                  Tus movimientos aparecerán aquí al registrarlos.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section aria-labelledby="features-heading" className="border-t border-slate-200/80 bg-white/55">
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-14 lg:px-12">
+          <div className="mb-7 max-w-lg">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">
+              Lo esencial, bien organizado
+            </p>
+            <h2 id="features-heading" className="mt-2 text-xl font-semibold tracking-tight text-ink-950 sm:text-2xl">
+              Lo que necesitas para tener claridad.
+            </h2>
+          </div>
+          <div className="grid gap-7 sm:grid-cols-3 sm:gap-8">
+            <div className="flex gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-700">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                  <path d="M3.5 6.5h13v9h-13v-9Zm0 2.5h13M6 4h8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-ink-950">Registra tus movimientos</h3>
+                <p className="mt-1 text-sm leading-6 text-ink-700">Añade y actualiza ingresos y gastos en tu actividad.</p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-700">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                  <path d="M4 15.5 8 11l3 2 5-6M12.5 7H16v3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-ink-950">Consulta tu balance</h3>
+                <p className="mt-1 text-sm leading-6 text-ink-700">Revisa el balance total junto con ingresos y gastos.</p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-700">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                  <path d="M5 4.5h10v12H5v-12Zm2.5 3h5m-5 3h5m-5 3h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-ink-950">Mantén todo a la vista</h3>
+                <p className="mt-1 text-sm leading-6 text-ink-700">Encuentra tus transacciones en un espacio sencillo y claro.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   )
 }
