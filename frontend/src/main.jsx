@@ -3,8 +3,17 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+import { BrowserRouter } from 'react-router'
+import { AuthProvider } from './context/AuthContext.jsx'
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {/* EL ROUTER ENVUELE TODO */}
+    <BrowserRouter>
+      {/* EL AUTHPROVIDER ENVUELVE LA APP*/}
+      <AuthProvider>
+              <App />
+      </AuthProvider>
+    </BrowserRouter>
   </StrictMode>,
 )
