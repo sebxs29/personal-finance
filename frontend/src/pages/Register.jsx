@@ -2,8 +2,11 @@ import { auth } from "../firebase/firebase.js"
 import { useForm } from "react-hook-form"
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
 import { Link, useNavigate } from "react-router"
+import { useAuth } from "../context/AuthContext.jsx"
 
 const Register = () => {
+
+    const { refreshUser } = useAuth()
 
     const navigate = useNavigate()
 
@@ -23,6 +26,7 @@ const Register = () => {
             //    ya que el usuario se quedaría atascado (al reintentar saldría "correo ya registrado")
             try {
                 await updateProfile(userCredential.user, { displayName: name })
+                await refreshUser()
             } catch (profileError) {
                 // El nombre se puede corregir después, no bloqueamos el registro
                 console.log("No se pudo guardar el nombre:", profileError.message)
@@ -220,6 +224,7 @@ const Register = () => {
                             className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
                             type="submit"
                             disabled={isSubmitting}
+                            aria-busy={isSubmitting}
                         >
                             {isSubmitting && (
                                 <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

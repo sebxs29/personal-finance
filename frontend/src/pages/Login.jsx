@@ -149,6 +149,7 @@ const Login = () => {
                             className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
                             type="submit"
                             disabled={isSubmitting}
+                            aria-busy={isSubmitting}
                         >
                             {isSubmitting && (
                                 <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
