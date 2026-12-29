@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createTransaction } from '../api/transactionApi'
 
 // 8. HACER EL FORMULARIO (post)
@@ -10,27 +9,16 @@ const TransactionForm = ({ onTransactionCreated,
  }) => {
 
 
-    const [description, setDescription] = useState("")
+    const [description, setDescription] = useState(editingTransaction?.description ?? "")
 
-    const [amount, setAmount] = useState("")
+    const [amount, setAmount] = useState(editingTransaction?.amount ?? "")
 
-    const [type, setType] = useState("EXPENSE")
+    const [type, setType] = useState(editingTransaction?.type ?? "")
 
-    const [date, setDate] = useState("")
+    const [date, setDate] = useState(editingTransaction?.date ?? "")
+
     const [error, setError] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
-
-    useEffect(() => {
-        if (editingTransaction) {
-            setDescription(editingTransaction.description)
-            setAmount(editingTransaction.amount)
-            setType(editingTransaction.type)
-            setDate(editingTransaction.date)
-        } else {
-            resetForm()
-        }
-    }, [editingTransaction])
-
 
     const resetForm = () => {
         setDescription("")

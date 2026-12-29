@@ -1,9 +1,7 @@
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { createContext, useState, useEffect, useContext } from "react";
-import { auth } from "../firebase/firebase.js";
-
-// CONTENEDOR CON DATOS DEL USUARIO
-const AuthContext = createContext(null)
+import { useEffect, useState } from "react"
+import { onAuthStateChanged, signOut } from "firebase/auth"
+import { auth } from "../firebase/firebase.js"
+import { AuthContext } from "./authContext.js"
 
 // ENVUELVE LA APP Y GUARDA EL ESTADO
 export const AuthProvider = ({ children }) => {
@@ -56,16 +54,4 @@ export const AuthProvider = ({ children }) => {
             {children}
         </AuthContext.Provider>
     )
-}
-
-// HOOK PARA USAR EL CONTEXTO FACILMENTE
-// const { user } = useAuth()
-export const useAuth = () => {
-    const context = useContext(AuthContext)
-
-    if (!context) {
-        throw new Error("useAuth debe usarse dentro de un AuthProvider")
-    }
-
-    return context
 }
