@@ -2,7 +2,7 @@ import { auth } from "../firebase/firebase.js"
 import { useForm } from "react-hook-form"
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
 import { Link, useNavigate } from "react-router"
-import { useAuth } from "../context/AuthContext.jsx"
+import { useAuth } from "../hooks/useAuth.js"
 
 const Register = () => {
 
@@ -10,7 +10,7 @@ const Register = () => {
 
     const navigate = useNavigate()
 
-    const { register, handleSubmit, formState: {errors, isSubmitting}, watch, setError } = useForm()
+    const { register, handleSubmit, formState: {errors, isSubmitting}, getValues, setError } = useForm()
 
     const onSubmit = async (data) => {
 
@@ -213,7 +213,7 @@ const Register = () => {
                                     {...register("confirmPassword", {required: "Debes confirmar tu contraseña",
                                       // VALIDAR CONTRASEÑAS IGUALES
                                       validate: (value) =>
-                                          value === watch("password") || "Las contraseñas no coinciden"
+                                          value === getValues("password") || "Las contraseñas no coinciden"
                                     })}
                                 />
                             </div>

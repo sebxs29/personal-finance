@@ -6,7 +6,7 @@ import {
   getAllTransactions,
   updateTransaction
 } from '../api/transactionApi'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth.js'
 
 const Dashboard = () => {
 
@@ -215,6 +215,7 @@ const Dashboard = () => {
 
         <div className="grid gap-8 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.4fr)] lg:items-start">
           <TransactionForm
+            key={editingTransaction?.id ?? "new"}
             onTransactionCreated={handleTransactionCreated}
             editingTransaction={editingTransaction}
             onTransactionUpdated={handleTransactionUpdated}
